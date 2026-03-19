@@ -13,18 +13,24 @@ import java.util.List;
 @Repository
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
-    @Query("SELECT t FROM Transaction t " +
-           "JOIN FETCH t.counterPartyAccount " +
-           "JOIN FETCH t.transactionType " +
-           "JOIN FETCH t.statement " +
-           "WHERE t.ownAccountNumber = :accountNumber")
+    @Query("""
+           SELECT t
+           FROM Transaction t
+                JOIN FETCH t.counterPartyAccount
+                JOIN FETCH t.transactionType
+                JOIN FETCH t.statement
+           WHERE t.ownAccountNumber = :accountNumber
+           """)
     List<Transaction> findByOwnAccountNumber(@Param("accountNumber") String accountNumber);
 
-    @Query("SELECT t FROM Transaction t " +
-           "JOIN FETCH t.counterPartyAccount " +
-           "JOIN FETCH t.transactionType " +
-           "JOIN FETCH t.statement " +
-           "WHERE t.ownAccountNumber = :accountNumber AND t.postingDate = :date")
+    @Query("""
+           SELECT t
+           FROM Transaction t
+                JOIN FETCH t.counterPartyAccount
+                JOIN FETCH t.transactionType
+                JOIN FETCH t.statement
+           WHERE t.ownAccountNumber = :accountNumber AND t.postingDate = :date
+           """)
     List<Transaction> findByOwnAccountNumberAndPostingDate(
             @Param("accountNumber") String accountNumber,
             @Param("date") LocalDate date);
@@ -33,10 +39,16 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
      * Calculates the net sum of transactions for a given account and date.
      * CRDT (credit) amounts are added, DBIT (debit) amounts are subtracted.
      */
-    @Query("SELECT COALESCE(SUM(CASE WHEN t.creditDebitIndicator = 'CRDT' THEN t.amount " +
-           "WHEN t.creditDebitIndicator = 'DBIT' THEN -t.amount ELSE t.amount END), 0) " +
-           "FROM Transaction t " +
-           "WHERE t.ownAccountNumber = :accountNumber AND t.postingDate = :date")
+    @Query("""
+           SELECT COALESCE(SUM(
+            CASE
+                WHEN t.creditDebitIndicator = 'CRDT' THEN t.amount
+                WHEN t.creditDebitIndicator = 'DBIT' THEN -t.amount
+                ELSE t.amount
+            END), 0)
+           FROM Transaction t
+           WHERE t.ownAccountNumber = :accountNumber AND t.postingDate = :date
+           """)
     BigDecimal calculateDailySum(
             @Param("accountNumber") String accountNumber,
             @Param("date") LocalDate date);

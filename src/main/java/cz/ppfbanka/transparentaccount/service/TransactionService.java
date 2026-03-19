@@ -26,14 +26,6 @@ public class TransactionService {
 
     /**
      * Returns all transactions for the given account number.
-     * Note on concurrency: This is a read-only operation. The @Transactional(readOnly = true)
-     * annotation ensures a consistent snapshot of data at the database level (repeatable read).
-     * No explicit locking (e.g. ReentrantReadWriteLock) is needed here because:
-     * 1. There are no shared mutable in-memory data structures being accessed.
-     * 2. Each thread gets its own Hibernate session/persistence context.
-     * 3. The database transaction isolation level handles concurrent reads correctly.
-     * If this service were to cache results in a shared in-memory structure,
-     * a ReadWriteLock would be appropriate to protect concurrent access.
      */
     @Transactional(readOnly = true)
     public List<TransactionDto> getTransactions(String accountNumber) {
