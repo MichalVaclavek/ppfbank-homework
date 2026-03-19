@@ -151,18 +151,3 @@ curl "http://localhost:8080/accounts/2002222222/transactions/daily-summary?date=
 | `400`    | Neplatný formát čísla účtu nebo data |
 | `404`    | Účet nebyl nalezen |
 | `500`    | Neočekávaná chyba serveru |
-
-## Spuštění testů
-
-```bash
-mvn test
-```
-
-Integrační testy ověřují:
-- Vrácení všech transakcí pro existující účet
-- Správnou strukturu JSON odpovědi (amount, counterPartyAccount, details, statement, symboly)
-- Denní souhrn s čistě kreditními transakcemi
-- Denní souhrn se smíšenými CRDT/DBIT transakcemi
-- Nulový souhrn pro den bez transakcí
-- HTTP 404 pro neexistující účet
-- HTTP 400 pro neplatné vstupní parametry
